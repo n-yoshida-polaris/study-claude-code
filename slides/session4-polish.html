@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code 勉強会 — 第4回 仕上げ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #141416;
+      font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .page-hdr {
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .hdr-row {
+      padding: 14px 32px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hdr-l { display: flex; align-items: center; gap: 10px; }
+    .hdr-logo {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, #fb923c, #f97316);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .progress-bar { display: flex; }
+    .prog-seg { flex: 1; height: 4px; transition: background 0.3s; }
+    .page-main {
+      flex: 1; min-height: 0; overflow: hidden;
+      display: flex; justify-content: center;
+    }
+    .slide-content {
+      width: 100%; max-width: 1060px; overflow: auto;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .slide-content.animating { opacity: 0; transform: translateY(6px); }
+    .page-ftr {
+      flex-shrink: 0; padding: 14px 32px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.02);
+    }
+    .nav-btn {
+      padding: 10px 24px; border-radius: 8px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: all 0.15s; font-family: inherit;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.65);
+    }
+    .dots-wrap { display: flex; gap: 6px; align-items: center; }
+    .dot-item { height: 6px; border-radius: 3px; border: none; cursor: pointer; transition: all 0.2s; padding: 0; }
+    .stitle {
+      font-size: clamp(24px, 2.8vw, 36px); font-weight: 800; color: #fff;
+      margin: 0 0 22px; letter-spacing: -0.02em;
+      border-bottom: 2px solid rgba(251,146,60,0.3); padding-bottom: 12px;
+    }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(251,146,60,0.3); border-radius: 2px; }
+  </style>
+</head>
+<body>
+<header class="page-hdr">
+  <div class="hdr-row">
+    <div class="hdr-l">
+      <div class="hdr-logo">⚡</div>
+      <span style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.65)">Claude Code 勉強会</span>
+    </div>
+    <span id="slide-cnt" style="font-size:14px;color:rgba(255,255,255,0.3)"></span>
+  </div>
+  <div id="progress" class="progress-bar"></div>
+</header>
+<main class="page-main">
+  <div id="slide-content" class="slide-content"></div>
+</main>
+<footer class="page-ftr">
+  <button id="btn-prev" class="nav-btn" onclick="go(-1)">← 前へ</button>
+  <div id="slide-dots" class="dots-wrap"></div>
+  <button id="btn-next" class="nav-btn" onclick="go(1)"
+    style="border:1px solid rgba(251,146,60,0.4);background:rgba(251,146,60,0.1);color:#fb923c">次へ →</button>
+</footer>
+
+<script>
+const slides = [
+  {
+    id: 1, type: 'cover',
+    session: '第4回', title: '仕上げ',
+    subtitle: 'Claude Code 勉強会',
+    note: '〜 磨いて、伝えられる形にしよう 〜'
+  },
+  {
+    id: 2, type: 'goal',
+    title: '今日のゴール',
+    items: [
+      { icon: '🔧', text: 'Claude Code でプロダクトを完成形に近づける' },
+      { icon: '📄', text: 'README.md（仕様書）を自動生成する' },
+      { icon: '📊', text: '上司・関係者向けの説明資料のたたき台を作る' },
+      { icon: '🙌', text: '「人に見せられる状態」にする' },
+    ],
+    note: '今日で「作ったもの」が「使えるもの」になります。'
+  },
+  {
+    id: 3, type: 'overview',
+    title: '今日の流れ',
+    items: [
+      { step: '01', icon: '🔧', label: '機能を追加・仕上げる',
+        desc: '設計書の機能を実装して動く状態にする' },
+      { step: '02', icon: '📄', label: 'README.md を生成する',
+        desc: 'Claude にプロジェクトの仕様書を書かせる' },
+      { step: '03', icon: '📊', label: '説明資料を作る',
+        desc: '上司・関係者向けのドキュメントのたたき台' },
+    ],
+    note: '最後に「一旦完成！」を体験しましょう。'
+  },
+  {
+    id: 4, type: 'step',
+    stepNum: '01',
+    title: '機能を追加・仕上げる',
+    goal: '設計書の「主な機能」を順番に実装する',
+    steps: [
+      { num: 1, text: 'WebStorm でプロジェクトを開く' },
+      { num: 2, text: 'Claude Code を起動する（claude）' },
+      { num: 3, text: '下のメッセージを入力して実装を進める' },
+      { num: 4, text: 'ブラウザで動作を確認する' },
+      { num: 5, text: '気になる点は「〇〇を修正して」と都度依頼する' },
+    ],
+    command: '@docs/design.md の「主な機能」を順番に実装してください',
+    note: '一度で完璧にならなくて OK。確認しながら少しずつ進めましょう',
+    warn: null
+  },
+  {
+    id: 5, type: 'concept',
+    title: '仕上げのコツ',
+    analogy: {
+      icon: '🎨',
+      title: '「80% の完成」で見せるのが早道',
+      body: '完璧を目指すと永遠に終わりません。まず人に見せられる状態を作り、フィードバックをもらってから改善する方が、結果的に速く良いものになります。'
+    },
+    points: [
+      '「動く」→「きれい」の順で改善していく',
+      '気になる点は Claude に「〇〇が気になる。直して」と直接伝える',
+      'スコープ外の機能は design.md の「作らないもの」に書いて先送りにする',
+    ]
+  },
+  {
+    id: 6, type: 'step',
+    stepNum: '02',
+    title: 'README.md を自動生成する',
+    goal: 'プロジェクトの概要・使い方を文書化する',
+    steps: [
+      { num: 1, text: 'Claude Code が起動している状態で' },
+      { num: 2, text: '下のメッセージを送信する' },
+      { num: 3, text: '生成された README.md の内容を確認する' },
+      { num: 4, text: '足りない点は「〇〇を追記して」と修正依頼する' },
+    ],
+    command: 'このプロジェクトの README.md を日本語で作成してください。機能一覧と使い方を含めてください',
+    note: '仕様書を Claude が自動で書いてくれます。人間が書くより速くて漏れが少ない',
+    warn: null
+  },
+  {
+    id: 7, type: 'step',
+    stepNum: '03',
+    title: '説明資料のたたき台を作る',
+    goal: '上司・関係者に説明するためのドキュメントを生成する',
+    steps: [
+      { num: 1, text: 'Claude Code が起動している状態で' },
+      { num: 2, text: '下のメッセージを送信する' },
+      { num: 3, text: '生成されたファイルを docs/ フォルダに保存する' },
+      { num: 4, text: '内容を確認して、必要な箇所を手直しする' },
+    ],
+    command: '@README.md をもとに、上司向けの説明資料のたたき台を docs/overview.md として作成してください',
+    note: 'まずたたき台を Claude に作らせてから人が手直しするのが効率的',
+    warn: null
+  },
+  {
+    id: 8, type: 'hands-on',
+    title: 'ハンズオンタイム',
+    subtitle: '「一旦完成！」を今日体験しよう',
+    tasks: [
+      { icon: '🔧', label: '機能を追加してプロダクトを完成形に近づける' },
+      { icon: '📄', label: 'README.md を自動生成する' },
+      { icon: '📊', label: '説明資料のたたき台を作る' },
+      { icon: '🌐', label: '完成したページをブラウザで最終確認する' },
+    ],
+    time: '30分',
+    note: '「まず動くものを完成させる」という体験をしましょう'
+  },
+  {
+    id: 9, type: 'closing',
+    title: 'まとめ',
+    points: [
+      'Claude Code で機能を追加・仕上げることができた',
+      'README.md（仕様書）を自動生成できた',
+      '説明資料のたたき台を Claude に作らせた',
+      '「作る → 文書化 → 伝える」の一連の流れを体験できた 🎉',
+    ],
+    next: {
+      label: '次回（第5回）',
+      content: 'Git でバージョン管理を始める\n変更を安全に管理して、元に戻す方法を覚えよう'
+    }
+  },
+];
+
+const stitle = (text) => `<h2 class="stitle">${text}</h2>`;
+
+function renderCover(s) {
+  const meta = ['全' + slides.length + 'スライド', '約30分', 'ハンズオンあり'];
+  return `
+    <div style="text-align:center;padding:60px 40px">
+      <div style="display:inline-block;background:rgba(251,146,60,0.15);border:1px solid rgba(251,146,60,0.4);color:#fb923c;padding:6px 20px;border-radius:99px;font-size:13px;font-weight:700;letter-spacing:0.15em;margin-bottom:28px">${s.session}</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.45);letter-spacing:0.2em;margin-bottom:12px;text-transform:uppercase">${s.subtitle}</div>
+      <h1 style="font-size:clamp(36px,6vw,64px);font-weight:900;color:#fff;margin:0 0 20px;line-height:1.1;letter-spacing:-0.02em">${s.title}</h1>
+      <p style="color:rgba(255,255,255,0.45);font-size:15px;margin:0">${s.note}</p>
+      <div style="margin-top:60px;display:flex;justify-content:center;gap:32px">
+        ${meta.map(t => `
+          <div style="color:rgba(255,255,255,0.3);font-size:13px;display:flex;align-items:center;gap:6px">
+            <span style="color:#fb923c">◆</span>${t}
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderGoal(s) {
+  return `
+    <div style="padding:40px 48px">
+      ${stitle(s.title)}
+      <div style="display:flex;flex-direction:column;gap:12px">
+        ${s.items.map((item, i) => `
+          <div style="display:flex;align-items:center;gap:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 20px;animation:fadeInUp 0.4s ease ${i * 0.08}s both">
+            <span style="font-size:24px">${item.icon}</span>
+            <span style="color:rgba(255,255,255,0.85);font-size:17px">${item.text}</span>
+          </div>`).join('')}
+      </div>
+      <div style="margin-top:20px;padding:12px 20px;background:rgba(251,146,60,0.08);border:1px solid rgba(251,146,60,0.25);border-radius:10px;color:#fb923c;font-size:15px">
+        💬 ${s.note}
+      </div>
+    </div>`;
+}
+
+function renderOverview(s) {
+  return `
+    <div style="padding:40px 48px">
+      ${stitle(s.title)}
+      <div style="display:flex;flex-direction:column;gap:16px">
+        ${s.items.map((item, i) => `
+          <div style="display:flex;align-items:center;gap:22px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px 26px;animation:fadeInUp 0.4s ease ${i * 0.1}s both">
+            <div style="font-size:20px;color:rgba(251,146,60,0.65);font-weight:900;font-family:'Courier New',Consolas,monospace;min-width:28px;flex-shrink:0">${item.step}</div>
+            <span style="font-size:28px;flex-shrink:0">${item.icon}</span>
+            <div style="flex:1">
+              <div style="font-size:20px;font-weight:700;color:#fff;margin-bottom:5px">${item.label}</div>
+              <div style="font-size:15px;color:rgba(255,255,255,0.45)">${item.desc}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div style="margin-top:20px;padding:12px 20px;background:rgba(251,146,60,0.08);border:1px solid rgba(251,146,60,0.25);border-radius:10px;color:#fb923c;font-size:15px">
+        💬 ${s.note}
+      </div>
+    </div>`;
+}
+
+function renderStep(s) {
+  return `
+    <div style="padding:36px 48px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;padding-bottom:12px;border-bottom:2px solid rgba(251,146,60,0.3)">
+        <div style="background:#fb923c;color:#000;font-size:13px;font-weight:900;padding:4px 14px;border-radius:99px;letter-spacing:0.1em;flex-shrink:0">STEP ${s.stepNum}</div>
+        <h2 style="font-size:clamp(22px,2.6vw,32px);font-weight:800;color:#fff;letter-spacing:-0.02em;margin:0">${s.title}</h2>
+      </div>
+      <div style="padding:10px 16px;background:rgba(251,146,60,0.06);border-left:3px solid rgba(251,146,60,0.6);border-radius:0 8px 8px 0;font-size:15px;color:rgba(255,255,255,0.65);margin-bottom:18px">
+        🎯 ${s.goal}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:${s.command ? 8 : 14}px">
+        ${s.steps.map(step => `
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:12px 18px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px">
+            <span style="background:rgba(251,146,60,0.2);color:#fb923c;font-size:13px;font-weight:800;min-width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">${step.num}</span>
+            <span style="font-size:16px;color:rgba(255,255,255,0.85);line-height:1.55">${step.text}</span>
+          </div>`).join('')}
+      </div>
+      ${s.command ? `
+        <div style="margin-bottom:14px;background:#0d0d0f;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:14px 18px;font-family:'Courier New',Consolas,monospace;font-size:15px;color:#fb923c;overflow-x:auto;white-space:nowrap">
+          ${s.command}
+        </div>` : ''}
+      ${s.warn ? `
+        <div style="padding:10px 16px;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);border-radius:8px;font-size:15px;color:#f87171;margin-bottom:10px">
+          ⚠️ ${s.warn}
+        </div>` : ''}
+      <div style="padding:10px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;font-size:15px;color:rgba(255,255,255,0.45)">
+        💡 ${s.note}
+      </div>
+    </div>`;
+}
+
+function renderConcept(s) {
+  return `
+    <div style="padding:40px 48px">
+      ${stitle(s.title)}
+      <div style="background:linear-gradient(135deg,rgba(251,146,60,0.1),rgba(251,146,60,0.04));border:1px solid rgba(251,146,60,0.3);border-radius:16px;padding:28px 32px;margin-bottom:24px">
+        <div style="font-size:36px;margin-bottom:12px">${s.analogy.icon}</div>
+        <div style="font-size:20px;font-weight:700;color:#fb923c;margin-bottom:12px">${s.analogy.title}</div>
+        <p style="color:rgba(255,255,255,0.65);font-size:16px;line-height:1.75;margin:0">${s.analogy.body}</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${s.points.map((p, i) => `
+          <div style="display:flex;gap:14px;align-items:flex-start;padding:10px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;animation:fadeInUp 0.4s ease ${i * 0.1}s both">
+            <span style="color:#fb923c;margin-top:3px;flex-shrink:0">▶</span>
+            <span style="color:rgba(255,255,255,0.85);font-size:17px">${p}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderHandsOn(s) {
+  return `
+    <div style="padding:40px 48px">
+      ${stitle(s.title)}
+      <p style="color:rgba(255,255,255,0.45);font-size:16px;margin-top:-8px;margin-bottom:24px">${s.subtitle}</p>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:22px">
+        ${s.tasks.map((task, i) => `
+          <div style="display:flex;align-items:center;gap:18px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px 22px;animation:fadeInUp 0.4s ease ${i * 0.08}s both">
+            <span style="font-size:24px">${task.icon}</span>
+            <span style="font-size:17px;color:rgba(255,255,255,0.85);flex:1">${task.label}</span>
+            <div style="width:22px;height:22px;border:2px solid rgba(255,255,255,0.2);border-radius:5px;flex-shrink:0"></div>
+          </div>`).join('')}
+      </div>
+      <div style="display:flex;align-items:center;gap:18px;padding:16px 22px;background:rgba(251,146,60,0.08);border:1px solid rgba(251,146,60,0.25);border-radius:10px">
+        <span style="font-size:28px">⏱️</span>
+        <div>
+          <div style="font-size:20px;font-weight:700;color:#fb923c">目安時間：${s.time}</div>
+          <div style="font-size:15px;color:rgba(255,255,255,0.45);margin-top:3px">${s.note}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderClosing(s) {
+  return `
+    <div style="padding:40px 48px">
+      ${stitle(s.title)}
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px">
+        ${s.points.map((p, i) => `
+          <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 16px;background:rgba(255,255,255,0.04);border-radius:10px;border:1px solid rgba(255,255,255,0.07)">
+            <span style="background:#fb923c;color:#000;font-size:13px;font-weight:800;min-width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">${i + 1}</span>
+            <span style="color:rgba(255,255,255,0.85);font-size:17px;line-height:1.6">${p}</span>
+          </div>`).join('')}
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(251,146,60,0.12),rgba(251,146,60,0.04));border:1px solid rgba(251,146,60,0.35);border-radius:14px;padding:20px 24px">
+        <div style="font-size:13px;color:#fb923c;font-weight:700;letter-spacing:0.1em;margin-bottom:8px">▶ ${s.next.label}</div>
+        <div style="color:rgba(255,255,255,0.65);font-size:16px;line-height:1.75;white-space:pre-line">${s.next.content}</div>
+      </div>
+    </div>`;
+}
+
+function renderSlide(slide) {
+  switch (slide.type) {
+    case 'cover':    return renderCover(slide);
+    case 'goal':     return renderGoal(slide);
+    case 'overview': return renderOverview(slide);
+    case 'step':     return renderStep(slide);
+    case 'concept':  return renderConcept(slide);
+    case 'hands-on': return renderHandsOn(slide);
+    case 'closing':  return renderClosing(slide);
+    default:         return '';
+  }
+}
+
+let current = 0, animating = false;
+
+function go(dir) {
+  if (animating) return;
+  const next = current + dir;
+  if (next < 0 || next >= slides.length) return;
+  transition(next);
+}
+function goTo(i) { if (animating || i === current) return; transition(i); }
+function transition(next) {
+  animating = true;
+  const el = document.getElementById('slide-content');
+  el.classList.add('animating');
+  setTimeout(() => { current = next; render(); el.classList.remove('animating'); animating = false; }, 180);
+}
+
+function render() {
+  const n = slides.length;
+  document.getElementById('slide-cnt').textContent = `${current + 1} / ${n}`;
+  document.getElementById('progress').innerHTML =
+    Array.from({ length: n }, (_, i) =>
+      `<div class="prog-seg" style="background:${i < current + 1 ? '#fb923c' : 'rgba(255,255,255,0.15)'}"></div>`
+    ).join('');
+  document.getElementById('slide-dots').innerHTML =
+    Array.from({ length: n }, (_, i) =>
+      `<button class="dot-item" onclick="goTo(${i})" style="width:${i === current ? 20 : 6}px;background:${i === current ? '#fb923c' : 'rgba(255,255,255,0.15)'}"></button>`
+    ).join('');
+  const prev = document.getElementById('btn-prev');
+  const next = document.getElementById('btn-next');
+  prev.disabled = current === 0;
+  Object.assign(prev.style, { border:'1px solid rgba(255,255,255,0.12)', background:'transparent',
+    color: current === 0 ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.65)',
+    cursor: current === 0 ? 'not-allowed' : 'pointer' });
+  next.disabled = current === n - 1;
+  Object.assign(next.style, {
+    border:     current === n - 1 ? '1px solid rgba(255,255,255,0.12)' : '1px solid rgba(251,146,60,0.4)',
+    background: current === n - 1 ? 'transparent' : 'rgba(251,146,60,0.1)',
+    color:      current === n - 1 ? 'rgba(255,255,255,0.2)' : '#fb923c',
+    cursor:     current === n - 1 ? 'not-allowed' : 'pointer' });
+  document.getElementById('slide-content').innerHTML = renderSlide(slides[current]);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+});
+render();
+</script>
+</body>
+</html>
