@@ -136,7 +136,16 @@ const slides = [
       { icon: '📂', text: 'WebStorm で最初のプロジェクトを作る' },
       { icon: '🖥️', text: 'ターミナル（PowerShell）の基本を掴む' },
     ],
-    note: '今日が終わったら「作り始められる状態」になります。'
+    note: '今日が終わったら「作り始められる状態」になります。',
+    image: 'images/session1-setup-goal-map.png',
+    imageAlt: 'Claude.ai登録、WebStorm導入、プロジェクト作成、PowerShell基本操作の4目標を順番に示した第1回セットアップ到達図'
+  },
+  {
+    id: 2.5, type: 'illustration',
+    title: '環境構築は順番が大事',
+    image: 'images/session1-setup-order.png',
+    imageAlt: 'アカウント準備、エディタ導入、プロジェクト作成、ターミナル確認を上から下に並べ、順序通り進めると失敗が減ることを示した図',
+    caption: '順番で迷いを減らす'
   },
   {
     id: 3, type: 'overview',
@@ -257,6 +266,25 @@ const slides = [
 
 // ── Render helpers ────────────────────────────────────────────────
 const stitle = (text) => `<h2 class="stitle">${text}</h2>`;
+
+function renderIllustration(s) {
+  return `
+    <div style="padding:28px 40px;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;text-align:center;min-height:calc(100vh - 240px)">
+      <h2 style="font-size:clamp(28px,3.4vw,46px);font-weight:900;color:#fff;line-height:1.25;letter-spacing:-0.02em">${s.title}</h2>
+      <img src="${s.image}" alt="${s.imageAlt}" style="max-width:100%;max-height:58vh;border-radius:14px;border:1px solid rgba(255,255,255,0.16);object-fit:contain;background:rgba(255,255,255,0.02)">
+      ${s.caption ? `<p style="font-size:15px;color:rgba(255,255,255,0.6)">${s.caption}</p>` : ''}
+    </div>`;
+}
+
+function renderMedia(s) {
+  if (!s.image || s.type === 'illustration') return '';
+  return `
+    <div style="padding:0 48px 28px">
+      <figure style="margin:0;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px">
+        <img src="${s.image}" alt="${s.imageAlt || ''}" style="width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:#101012">
+      </figure>
+    </div>`;
+}
 
 // ── Slide renderers ───────────────────────────────────────────────
 function renderCover(s) {
@@ -420,6 +448,7 @@ function renderClosing(s) {
 
 function renderSlide(slide) {
   switch (slide.type) {
+    case 'illustration': return renderIllustration(slide);
     case 'cover':          return renderCover(slide);
     case 'goal':           return renderGoal(slide);
     case 'overview':       return renderOverview(slide);
@@ -494,7 +523,8 @@ function render() {
     cursor:     current === n - 1 ? 'not-allowed' : 'pointer'
   });
 
-  document.getElementById('slide-content').innerHTML = renderSlide(slides[current]);
+  const slide = slides[current];
+  document.getElementById('slide-content').innerHTML = renderSlide(slide) + renderMedia(slide);
 }
 
 document.addEventListener('keydown', e => {

@@ -103,7 +103,16 @@ const slides = [
       { icon: '🔄', text: 'Claude Code で機能を追加・コミットできる' },
       { icon: '↩️', text: '問題が起きても前の状態に戻せる' },
     ],
-    note: '今日が終わると「怖くて変更できない」という不安がなくなります。'
+    note: '今日が終わると「怖くて変更できない」という不安がなくなります。',
+    image: 'images/session5-goal-map.png',
+    imageAlt: 'Git導入、コミット作成、機能追加、ロールバック体験までを左から右へつないだ第5回ゴール達成マップ図'
+  },
+  {
+    id: 2.5, type: 'illustration',
+    title: 'Gitはセーブ機能',
+    image: 'images/session5-git-savepoint-concept.png',
+    imageAlt: 'ゲームのセーブポイントをモチーフに、Ver1からVer4へ進んだ後に矢印でVer2へ戻るGitロールバック概念図',
+    caption: 'Gitはセーブ機能'
   },
   {
     id: 3, type: 'concept',
@@ -145,6 +154,8 @@ const slides = [
       { num: 5, text: 'git log で履歴を確認する' },
     ],
     note: 'これで「初回セーブ」完了。次からは変更のたびにコミットします',
+    image: 'images/session5-git-init-screen.png',
+    imageAlt: 'PowerShellでgit init、git add、git commitを順番に実行し初回コミットが成功したターミナル画面のスクリーンショット',
     warn: null
   },
   {
@@ -173,7 +184,16 @@ const slides = [
       { num: 4, text: 'ブラウザで確認して元に戻っていることを確認する' },
     ],
     note: '「戻せる」とわかると、思い切って変更できるようになります',
+    image: 'images/session5-rollback-before-after.png',
+    imageAlt: '機能変更で崩れた画面とgit restore後に復旧した画面を左右比較し、中央にロールバック矢印を置いたBefore/After図',
     warn: null
+  },
+  {
+    id: 8.5, type: 'illustration',
+    title: '変更は小さく区切る',
+    image: 'images/session5-small-commit-cycle.png',
+    imageAlt: '実装、動作確認、git add、git commitの4ステップを円形に並べ、小さな変更単位で安全に進めるサイクルを示した図',
+    caption: '小さく区切って進む'
   },
   {
     id: 8, type: 'recap',
@@ -218,6 +238,25 @@ const slides = [
 ];
 
 const stitle = (text) => `<h2 class="stitle">${text}</h2>`;
+
+function renderIllustration(s) {
+  return `
+    <div style="padding:28px 40px;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;text-align:center;min-height:calc(100vh - 240px)">
+      <h2 style="font-size:clamp(28px,3.4vw,46px);font-weight:900;color:#fff;line-height:1.25;letter-spacing:-0.02em">${s.title}</h2>
+      <img src="${s.image}" alt="${s.imageAlt}" style="max-width:100%;max-height:58vh;border-radius:14px;border:1px solid rgba(255,255,255,0.16);object-fit:contain;background:rgba(255,255,255,0.02)">
+      ${s.caption ? `<p style="font-size:15px;color:rgba(255,255,255,0.6)">${s.caption}</p>` : ''}
+    </div>`;
+}
+
+function renderMedia(s) {
+  if (!s.image || s.type === 'illustration') return '';
+  return `
+    <div style="padding:0 48px 28px">
+      <figure style="margin:0;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px">
+        <img src="${s.image}" alt="${s.imageAlt || ''}" style="width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:#101012">
+      </figure>
+    </div>`;
+}
 
 function renderCover(s) {
   const meta = ['全' + slides.length + 'スライド', '約30分', 'ハンズオンあり'];
@@ -381,6 +420,7 @@ function renderClosing(s) {
 function renderSlide(slide) {
   switch (slide.type) {
     case 'cover':    return renderCover(slide);
+    case 'illustration': return renderIllustration(slide);
     case 'goal':     return renderGoal(slide);
     case 'concept':  return renderConcept(slide);
     case 'commands': return renderCommands(slide);
@@ -431,7 +471,8 @@ function render() {
     background: current === n - 1 ? 'transparent' : 'rgba(251,146,60,0.1)',
     color:      current === n - 1 ? 'rgba(255,255,255,0.2)' : '#fb923c',
     cursor:     current === n - 1 ? 'not-allowed' : 'pointer' });
-  document.getElementById('slide-content').innerHTML = renderSlide(slides[current]);
+  const slide = slides[current];
+  document.getElementById('slide-content').innerHTML = renderSlide(slide) + renderMedia(slide);
 }
 
 document.addEventListener('keydown', e => {

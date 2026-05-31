@@ -20,6 +20,33 @@
 
 困ったときに、この資料を見ながら確認できれば大丈夫です。
 
+## 図解・会話・操作イメージ
+
+![Claude.aiアカウント作成からWebStorm起動、PowerShell確認までを上から順に示したセットアップ手順のステップ図](images/session1-setup-steps.png)
+
+![Googleログインとメールアドレス登録の選択肢を分岐で示し、会社PC利用時の確認ポイントを赤枠で示した比較フロー図](images/session1-login-branch.png)
+
+![PowerShellでnode -vとnpm -vを実行し、バージョン表示が成功している初回確認画面のスクリーンショット例](images/session1-powershell-version-check.png)
+
+```powershell
+node -v
+npm -v
+git --version
+```
+
+```text
+@slides/session1-setup.supplement.md を読んでください。
+環境構築で最初に確認すべき項目をチェックリスト形式で作ってください。
+```
+
+> 👤 インストール途中で英語の画面が出て不安です。
+>
+> 🤖 大丈夫です。画面全体を貼ってもらえれば、次に押すボタンを順番に案内できます。
+>
+> 👤 まず何を確認すればいいですか？
+>
+> 🤖 WebStormが開くこと、PowerShellが使えること、Claude.aiにログインできることの3点から確認しましょう。
+
 ---
 
 ## Claude.aiアカウント作成の補足

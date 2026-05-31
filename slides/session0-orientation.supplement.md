@@ -8,6 +8,32 @@
 
 まずは、自分の仕事や生活で少し便利になるものを小さく作ります。
 
+## 図解・会話・操作イメージ
+
+![受講開始から第5回までに、相談→設計→実装→改善を繰り返して小さな業務アプリを完成させる学習フロー図](images/session0-learning-flow.png)
+
+![PowerShellとWebStormとClaude Codeの3つの作業画面を横並びで示し、受講中に行き来する操作イメージを示した関係図](images/session0-workspace-map.png)
+
+![WebStormで勉強会用プロジェクトを開き、右下ターミナルでClaude Codeを起動する直前のスクリーンショット例](images/session0-webstorm-terminal-start.png)
+
+```powershell
+cd C:\Users\user\study-claude
+claude
+```
+
+```text
+@slides/session0-orientation.supplement.md を読んでください。
+第1回までに準備することを3つに要約してください。
+```
+
+> 👤 プログラミング未経験でも本当に進められますか？
+>
+> 🤖 はい。まずは入力・一覧・検索の3機能だけに絞れば、短時間で動く形まで進められます。
+>
+> 👤 いきなり完璧を目指さなくていいですか？
+>
+> 🤖 はい。第0回のゴールは「自分にもできそう」と実感することです。
+
 ### 全6回終了後にできるようになること
 
 | できるようになること            | 内容                       |

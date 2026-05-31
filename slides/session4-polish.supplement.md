@@ -18,6 +18,32 @@
 
 まずは「人に見せて感想をもらえる状態」を目指します。
 
+## 図解・会話・仕上げチェック
+
+![MVP完成後に画面確認、README作成、操作説明、フィードバック反映を回して公開準備する第4回の仕上げフロー図](images/session4-polish-flow.png)
+
+![改善前の読みづらい画面と改善後の整った画面を左右に配置し、余白・見出し・ボタン配置の差分を示したBefore/After図](images/session4-ui-before-after.png)
+
+![README.mdを開いて概要・使い方・スクリーンショット項目を埋めているWebStorm編集画面のスクリーンショット例](images/session4-readme-editing.png)
+
+```powershell
+git status
+git add .
+git commit -m "READMEとUI調整を反映"
+```
+
+```markdown
+![日報一覧画面で日付フィルタを適用した結果が表示されている操作例](images/daily-report-filter-result.png)
+```
+
+> 👤 どこまで直せば「完成」にしていいですか？
+>
+> 🤖 MVPの主要操作が通り、READMEで使い方を説明できれば一旦完成で大丈夫です。
+>
+> 👤 見た目に気になる点が残っています。
+>
+> 🤖 それは次スプリントの改善項目として分離し、今回は公開可能な品質を優先しましょう。
+
 ---
 
 ## 完成とは何か
